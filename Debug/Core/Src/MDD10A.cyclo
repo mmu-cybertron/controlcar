@@ -2,6 +2,9 @@
 ../Core/Src/MDD10A.c:28:6:MDD10A_SetSpeed	6
 ../Core/Src/MDD10A.c:51:6:MDD10A_Stop	4
 ../Core/Src/MDD10A.c:66:6:Robot_Forward	1
-../Core/Src/MDD10A.c:76:6:Robot_SlideRight	1
-../Core/Src/MDD10A.c:86:6:Robot_RotateCW	1
-../Core/Src/MDD10A.c:97:6:Robot_Stop	1
+../Core/Src/MDD10A.c:75:6:Robot_Reverse	1
+../Core/Src/MDD10A.c:85:6:Robot_SlideRight	1
+../Core/Src/MDD10A.c:95:6:Robot_RotateCW	1
+../Core/Src/MDD10A.c:105:6:Robot_Stop	1
+../Core/Src/MDD10A.c:117:6:Robot_TurnLeft	1
+../Core/Src/MDD10A.c:129:6:Robot_TurnRight	1

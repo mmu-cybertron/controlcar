@@ -72,6 +72,15 @@ void Robot_Forward(MDD10A_Motor_t *m1, MDD10A_Motor_t *m2,
     SET(m2, MOTOR_POL_M2,  speed); // 右后 FWD
 }
 
+void Robot_Reverse(MDD10A_Motor_t *m1, MDD10A_Motor_t *m2,
+                   MDD10A_Motor_t *m3, MDD10A_Motor_t *m4, int32_t speed)
+{
+    SET(m3, MOTOR_POL_M3,  -speed); // 左前 FWD
+    SET(m4, MOTOR_POL_M4,  -speed); // 右前 FWD
+    SET(m1, MOTOR_POL_M1,  -speed); // 左后 FWD
+    SET(m2, MOTOR_POL_M2,  -speed); // 右后 FWD
+}
+
 /* 向右平移：麦克纳姆轮的特殊斜向力抵消，产生纯横向动力 */
 void Robot_SlideRight(MDD10A_Motor_t *m1, MDD10A_Motor_t *m2,
                       MDD10A_Motor_t *m3, MDD10A_Motor_t *m4, int32_t speed)
@@ -92,8 +101,7 @@ void Robot_RotateCW(MDD10A_Motor_t *m1, MDD10A_Motor_t *m2,
 	SET(m2, MOTOR_POL_M2, -speed);  // 右侧后退
 }
 
-// ... 后续 TurnRight/Left 逻辑同理，通过控制部分电机转动，实现绕点转弯 ...
-/* 全体停止 */
+/* 停止整个机器人：让四个电机全部停止 */
 void Robot_Stop(MDD10A_Motor_t *m1, MDD10A_Motor_t *m2,
                 MDD10A_Motor_t *m3, MDD10A_Motor_t *m4)
 {
@@ -101,4 +109,28 @@ void Robot_Stop(MDD10A_Motor_t *m1, MDD10A_Motor_t *m2,
     MDD10A_Stop(m2);
     MDD10A_Stop(m3);
     MDD10A_Stop(m4);
+}
+// ... 后续 TurnRight/Left 逻辑同理，通过控制部分电机转动，实现绕点转弯 ...
+/* --- 放在 MDD10A.c 的最末尾 --- */
+
+/* 1. 左转自转：左侧电机反转，右侧电机正转 */
+void Robot_TurnLeft(MDD10A_Motor_t *m1, MDD10A_Motor_t *m2,
+                    MDD10A_Motor_t *m3, MDD10A_Motor_t *m4, int32_t speed)
+{
+    // 这里调用你已有的 MDD10A_SetSpeed 函数
+    // 假设 m3,m1 是左侧；m4,m2 是右侧 (根据你 main.c 里的布局)
+    MDD10A_SetSpeed(m3, speed); // 左前
+    MDD10A_SetSpeed(m1, speed); // 左后
+    MDD10A_SetSpeed(m4,  -speed); // 右前
+    MDD10A_SetSpeed(m2,  -speed); // 右后
+}
+
+/* 2. 右转自转：左侧电机正转，右侧电机反转 */
+void Robot_TurnRight(MDD10A_Motor_t *m1, MDD10A_Motor_t *m2,
+                     MDD10A_Motor_t *m3, MDD10A_Motor_t *m4, int32_t speed)
+{
+    MDD10A_SetSpeed(m3,  -speed); // 左前
+    MDD10A_SetSpeed(m1,  -speed); // 左后
+    MDD10A_SetSpeed(m4, +speed); // 右前
+    MDD10A_SetSpeed(m2, +speed); // 右后
 }

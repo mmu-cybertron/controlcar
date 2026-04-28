@@ -28,11 +28,9 @@
 #define M4_DIR_PORT       GPIOB
 
 /* --- 参数配置 --- */
-#define MOTOR_PWM_MAX     300U        // 最大占空比限制（保护电机，不让它全速狂飙）
+#define MOTOR_PWM_MAX     400U        // 最大占空比限制（保护电机，不让它全速狂飙）
 
-/* --- 极性修正 (Polarity Correction) ---
- * 如果某个电机接线反了，导致该前进时它后退，
- * 只需要把这里的 1 改成 -1，不需要去改复杂的运动逻辑代码。 */
+/* --- 极性修正 (Polarity Correction) --- */
 #define MOTOR_POL_M1      -1     /* 右后轮 */
 #define MOTOR_POL_M2      -1     /* 左后轮 */
 #define MOTOR_POL_M3      -1     /* 右前轮 */

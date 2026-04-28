@@ -11,7 +11,7 @@
 
 /* --- 基础配置 --- */
 #define LSA08_RXBUF_SIZE        10U   /* 串口接收缓冲区大小 */
-#define LSA08_DEFAULT_ADDRESS   0x01U /* 传感器默认 I2C/UART 地址 */
+#define LSA08_DEFAULT_ADDRESS   0x02U /* 传感器默认 I2C/UART 地址 */
 #define LSA08_FORWARD_CHECK_MS  50U   /* 路口识别时的“移动确认”时间 */
 
 /* --- LSA08 串口命令定义 --- */

@@ -108,7 +108,7 @@ HAL_StatusTypeDef MPU6050_Init(void)
 
     CalibrationZ /= (float)SAMPLE_RATE;
 
-    snprintf(buf, sizeof(buf), "MPU6050: CalibZ = %.4f deg/s\r\n", CalibrationZ);
+    sprintf(buf, sizeof(buf), "MPU6050: CalibZ = %.4f deg/s\r\n", CalibrationZ);
     mpu_print(buf);
 
     /* 4. 初始化状态变量 */
