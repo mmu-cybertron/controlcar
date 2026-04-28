@@ -1,0 +1,9 @@
+../Core/Src/LSA08.c:4:29:LSA08_ClassifyDirection	3
+../Core/Src/LSA08.c:11:6:LSA08_Init	1
+../Core/Src/LSA08.c:17:6:LSA08_DMA_Start	1
+../Core/Src/LSA08.c:23:6:LSA08_SetUARTMode	1
+../Core/Src/LSA08.c:28:19:LSA08_Calibration	1
+../Core/Src/LSA08.c:34:9:LSA08_MaskToPosition	4
+../Core/Src/LSA08.c:48:9:LSA08_ReadPosition	3
+../Core/Src/LSA08.c:58:9:LSA08_CountActive	3
+../Core/Src/LSA08.c:64:6:LSA08_UpdateStateMachine	5

@@ -1,0 +1,7 @@
+../Core/Src/mpu.c:22:20:mpu_print	1
+../Core/Src/mpu.c:53:19:MPU6050_Init	8
+../Core/Src/mpu.c:129:7:MPU6050_GYRO_READ	6
+../Core/Src/mpu.c:169:7:MPU6050_Get_GyroRate_Deg	1
+../Core/Src/mpu.c:176:7:MPU6050_Get_GyroZ_Deg	1
+../Core/Src/mpu.c:182:7:MPU6050_Get_GyroZ_Rad	1
+../Core/Src/mpu.c:188:6:MPU6050_ResetAngle	1
