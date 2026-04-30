@@ -1,1 +1,137 @@
+#include <Bluepad32.h>
 
+ControllerPtr myControllers[BP32_MAX_GAMEPADS];
+
+// ---- 8-byte packet (same format as ps5Controller version) ----
+unsigned char Lx_abs = 128;
+unsigned char Ly_abs = 127;
+unsigned char Rx_abs = 128;
+unsigned char Ry_abs = 127;
+unsigned char key_B5 = 0;
+unsigned char key_B6 = 0;
+unsigned char key_B7 = 0;
+byte gamepad_data[8];
+
+// ---- Helper: clamp to uint8 range ----
+inline uint8_t clamp8(int v) {
+    if (v < 0)   return 0;
+    if (v > 255) return 255;
+    return (uint8_t)v;
+}
+
+// ---- Build and send the 8-byte packet ----
+void buildAndSendPacket(ControllerPtr ctl) {
+
+    // --- Axes (Bluepad32 range: -511 to +512) ---
+    // LX: centre=128, no inversion
+    Lx_abs = clamp8((ctl->axisX() * 127 / 512) + 128);
+    // LY: centre=127, Y-axis inverted (match ps5Controller behaviour)
+    Ly_abs = clamp8(-(ctl->axisY() * 127 / 512) + 127);
+    // RX: centre=128, no inversion
+    Rx_abs = clamp8((ctl->axisRX() * 127 / 512) + 128);
+    // RY: centre=127, Y-axis inverted
+    Ry_abs = clamp8(-(ctl->axisRY() * 127 / 512) + 127);
+
+    // --- DPAD (Bluepad32 dpad() bitmask: UP=1 DOWN=2 LEFT=4 RIGHT=8) ---
+    // Encode to same values as original: Up=0 Right=2 Down=4 Left=6 None=8
+    uint8_t dpad = ctl->dpad();
+    uint8_t key_DPAD = 8; // default: no press
+    if      (dpad & 0x01) key_DPAD = 0;  // UP
+    else if (dpad & 0x08) key_DPAD = 2;  // RIGHT
+    else if (dpad & 0x02) key_DPAD = 4;  // DOWN
+    else if (dpad & 0x04) key_DPAD = 6;  // LEFT
+
+    // --- Face buttons (Bluepad32 Xbox naming: x=Square b=Circle a=Cross y=Triangle) ---
+    // key_B5 high nibble = face buttons, low nibble = DPAD value
+    key_B5 = 0;
+    if (ctl->x()) key_B5 |= 0x10;  // Square
+    if (ctl->a()) key_B5 |= 0x20;  // Cross
+    if (ctl->b()) key_B5 |= 0x40;  // Circle
+    if (ctl->y()) key_B5 |= 0x80;  // Triangle
+    key_B5 = (key_B5 & 0xF0) | (key_DPAD & 0x0F);
+
+    // --- Shoulder buttons ---
+    // L2/R2: Bluepad32 gives analog (0-1023), threshold=10 to treat as digital
+    key_B6 = 0;
+    if (ctl->l1())              key_B6 |= 0x01;
+    if (ctl->r1())              key_B6 |= 0x02;
+    if (ctl->brake()    > 10)   key_B6 |= 0x04;  // L2
+    if (ctl->throttle() > 10)   key_B6 |= 0x08;  // R2
+
+    // --- Misc buttons ---
+    // Bluepad32 miscButtons() bitmask:
+    //   MISC_BUTTON_BACK    = 0x01  (Share / Select)
+    //   MISC_BUTTON_HOME    = 0x02  (PS button)
+    //   MISC_BUTTON_START   = 0x04  (Options / Start)
+    //   MISC_BUTTON_CAPTURE = 0x08  (Touchpad click / Screenshot)
+    uint8_t misc = ctl->miscButtons();
+    if (misc & 0x01) key_B6 |= 0x10;   // Share
+    if (misc & 0x04) key_B6 |= 0x20;   // Options
+    if (ctl->thumbL()) key_B6 |= 0x40; // L3
+    if (ctl->thumbR()) key_B6 |= 0x80; // R3
+
+    // --- key_B7: fixed bit + touchpad + PS button ---
+    key_B7 = 0x04;                      // bit2 always set (same as original)
+    if (misc & 0x08) key_B7 |= 0x10;   // Touchpad click
+    if (misc & 0x02) key_B7 |= 0x40;   // PS button
+
+    // --- Pack and send ---
+    gamepad_data[0] = 0x01;
+    gamepad_data[1] = Lx_abs;
+    gamepad_data[2] = Ly_abs;
+    gamepad_data[3] = Rx_abs;
+    gamepad_data[4] = Ry_abs;
+    gamepad_data[5] = key_B5;
+    gamepad_data[6] = key_B6;
+    gamepad_data[7] = key_B7;
+
+    Serial.write(gamepad_data, sizeof(gamepad_data));
+}
+
+// ---- Bluepad32 callbacks ----
+void onConnectedController(ControllerPtr ctl) {
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+        if (myControllers[i] == nullptr) {
+            Serial.printf("Controller connected, index=%d\n", i);
+            myControllers[i] = ctl;
+            break;
+        }
+    }
+}
+
+void onDisconnectedController(ControllerPtr ctl) {
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+        if (myControllers[i] == ctl) {
+            Serial.printf("Controller disconnected, index=%d\n", i);
+            myControllers[i] = nullptr;
+            break;
+        }
+    }
+}
+
+void processControllers() {
+    for (auto myController : myControllers) {
+        if (myController && myController->isConnected() && myController->hasData()) {
+            if (myController->isGamepad()) {
+                buildAndSendPacket(myController);
+            }
+        }
+    }
+}
+
+// ---- Setup & Loop ----
+void setup() {
+    Serial.begin(115200);
+    Serial.printf("Firmware: %s\n", BP32.firmwareVersion());
+   // BP32.forgetBluetoothKeys();  //for pairing another control pad
+    BP32.setup(&onConnectedController, &onDisconnectedController);
+    BP32.enableVirtualDevice(false);  // disable mouse emulation on DualSense
+}
+
+void loop() {
+    bool dataUpdated = BP32.update();
+    if (dataUpdated)
+        processControllers();
+
+    delay(10);  // match original 10ms interval
+}
